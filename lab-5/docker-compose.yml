@@ -1,0 +1,48 @@
+services:
+  sofia-seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    container_name: sofia-seaweedfs
+    hostname: sofia-seaweedfs
+    restart: unless-stopped
+    command: "server -dir=/data -s3 -s3.port=8333 -ip=sofia-seaweedfs -metricsPort=9327"
+    ports:
+      - "9333:9333" # Master HTTP
+      - "8888:8888" # Filer HTTP API
+      - "8080:8080" # Volume Server
+      - "9000:8333" # S3 API
+      - "9327:9327" # Prometheus Metrics
+    volumes:
+      - ./minio_data:/data
+    networks:
+      - sofia-s3-net
+
+  sofia-prometheus:
+    image: prom/prometheus:v2.51.2
+    container_name: sofia-prometheus-lab5
+    restart: unless-stopped
+    ports:
+      - "9095:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - sofia-s3-net
+
+  sofia-grafana-lab5:
+    image: grafana/grafana:10.4.2
+    container_name: sofia-grafana-lab5
+    restart: unless-stopped
+    ports:
+      - "3005:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-SofiaGrafana2026!}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    networks:
+      - sofia-s3-net
+
+networks:
+  sofia-s3-net:
+    name: sofia-s3-net
+    driver: bridge

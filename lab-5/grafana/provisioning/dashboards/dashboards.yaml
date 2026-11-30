@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: 'SeaweedFS Storage Dashboards'
+    orgId: 1
+    folder: 'Медицинский архив ГБУЗ ОКБ'
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /etc/grafana/provisioning/dashboards
