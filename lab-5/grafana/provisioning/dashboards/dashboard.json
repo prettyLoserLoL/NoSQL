@@ -15,10 +15,14 @@
         "y": 0
       },
       "id": 100,
-      "title": "Операционный статус и ресурсы хранилища SeaweedFS S3",
-      "type": "row"
+      "type": "row",
+      "title": "Состояние хранилища SeaweedFS S3"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -27,6 +31,7 @@
           "unit": "short",
           "mappings": [
             {
+              "type": "value",
               "options": {
                 "0": {
                   "color": "red",
@@ -36,8 +41,7 @@
                   "color": "green",
                   "text": "UP (ONLINE)"
                 }
-              },
-              "type": "value"
+              }
             }
           ],
           "thresholds": {
@@ -53,7 +57,8 @@
               }
             ]
           }
-        }
+        },
+        "overrides": []
       },
       "gridPos": {
         "h": 4,
@@ -62,36 +67,45 @@
         "y": 1
       },
       "id": 1,
+      "title": "Статус SeaweedFS S3 (:9327)",
+      "type": "stat",
       "options": {
         "colorMode": "background",
         "graphMode": "area",
         "justifyMode": "auto",
+        "textMode": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
-        },
-        "textMode": "auto"
+        }
       },
-      "title": "Статус SeaweedFS S3 (:9327)",
-      "type": "stat",
       "targets": [
         {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
           "expr": "up{job=\"seaweedfs\"}",
           "refId": "A"
         }
       ]
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "palette-classic"
           },
           "unit": "short"
-        }
+        },
+        "overrides": []
       },
       "gridPos": {
         "h": 4,
@@ -100,36 +114,45 @@
         "y": 1
       },
       "id": 2,
+      "title": "Всего S3-запросов с момента запуска",
+      "type": "stat",
       "options": {
         "colorMode": "value",
         "graphMode": "area",
         "justifyMode": "auto",
+        "textMode": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
-        },
-        "textMode": "auto"
+        }
       },
-      "title": "Системные потоки (OS Threads)",
-      "type": "stat",
       "targets": [
         {
-          "expr": "go_threads{job=\"seaweedfs\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(SeaweedFS_s3_request_total{job=\"seaweedfs\"})",
           "refId": "A"
         }
       ]
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "palette-classic"
           },
           "unit": "bytes"
-        }
+        },
+        "overrides": []
       },
       "gridPos": {
         "h": 4,
@@ -138,36 +161,45 @@
         "y": 1
       },
       "id": 3,
+      "title": "Память процесса (RSS)",
+      "type": "stat",
       "options": {
         "colorMode": "value",
         "graphMode": "area",
         "justifyMode": "auto",
+        "textMode": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
-        },
-        "textMode": "auto"
+        }
       },
-      "title": "Память процесса (RSS RAM)",
-      "type": "stat",
       "targets": [
         {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
           "expr": "process_resident_memory_bytes{job=\"seaweedfs\"}",
           "refId": "A"
         }
       ]
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "palette-classic"
           },
           "unit": "short"
-        }
+        },
+        "overrides": []
       },
       "gridPos": {
         "h": 4,
@@ -176,23 +208,27 @@
         "y": 1
       },
       "id": 4,
+      "title": "Активные горутины",
+      "type": "stat",
       "options": {
         "colorMode": "value",
         "graphMode": "area",
         "justifyMode": "auto",
+        "textMode": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
-        },
-        "textMode": "auto"
+        }
       },
-      "title": "Активные горутины (Goroutines)",
-      "type": "stat",
       "targets": [
         {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
           "expr": "go_goroutines{job=\"seaweedfs\"}",
           "refId": "A"
         }
@@ -207,24 +243,29 @@
         "y": 5
       },
       "id": 101,
-      "title": "Динамика телеметрии и нагрузки хранилища",
-      "type": "row"
+      "type": "row",
+      "title": "Метрики S3 API: RPS, задержка, коды ответов"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "palette-classic"
           },
+          "unit": "reqps",
           "custom": {
             "drawStyle": "line",
             "fillOpacity": 15,
             "lineWidth": 2,
             "pointSize": 5,
             "showPoints": "auto"
-          },
-          "unit": "reqps"
-        }
+          }
+        },
+        "overrides": []
       },
       "gridPos": {
         "h": 8,
@@ -233,6 +274,8 @@
         "y": 6
       },
       "id": 5,
+      "title": "Пропускная способность S3 (запросов/с) по операциям",
+      "type": "timeseries",
       "options": {
         "legend": {
           "calcs": [
@@ -244,36 +287,38 @@
           "showLegend": true
         }
       },
-      "title": "Интенсивность запросов телеметрии (Ops/sec)",
-      "type": "timeseries",
       "targets": [
         {
-          "expr": "rate(promhttp_metric_handler_requests_total{job=\"seaweedfs\",code=\"200\"}[1m])",
-          "legendFormat": "HTTP 200 (Success)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (type) (rate(SeaweedFS_s3_request_total{job=\"seaweedfs\"}[1m]))",
+          "legendFormat": "{{type}}",
           "refId": "A"
-        },
-        {
-          "expr": "rate(promhttp_metric_handler_requests_total{job=\"seaweedfs\",code=\"500\"}[1m]) or vector(0)",
-          "legendFormat": "HTTP 500 (Errors)",
-          "refId": "B"
         }
       ]
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "palette-classic"
           },
+          "unit": "s",
           "custom": {
             "drawStyle": "line",
             "fillOpacity": 15,
             "lineWidth": 2,
             "pointSize": 5,
             "showPoints": "auto"
-          },
-          "unit": "bytes"
-        }
+          }
+        },
+        "overrides": []
       },
       "gridPos": {
         "h": 8,
@@ -282,6 +327,8 @@
         "y": 6
       },
       "id": 6,
+      "title": "Задержка S3-запросов на стороне сервера (avg и p95)",
+      "type": "timeseries",
       "options": {
         "legend": {
           "calcs": [
@@ -293,10 +340,127 @@
           "showLegend": true
         }
       },
-      "title": "Использование оперативной памяти (Динамика RSS)",
-      "type": "timeseries",
       "targets": [
         {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (type) (rate(SeaweedFS_s3_request_seconds_sum{job=\"seaweedfs\"}[1m])) / sum by (type) (rate(SeaweedFS_s3_request_seconds_count{job=\"seaweedfs\"}[1m]))",
+          "legendFormat": "avg {{type}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, type) (rate(SeaweedFS_s3_request_seconds_bucket{job=\"seaweedfs\"}[1m])))",
+          "legendFormat": "p95 {{type}}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "reqps",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
+      "id": 7,
+      "title": "Запросы по HTTP-кодам ответа (ошибки = коды 4xx/5xx)",
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (code) (rate(SeaweedFS_s3_request_total{job=\"seaweedfs\"}[1m]))",
+          "legendFormat": "HTTP {{code}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "bytes",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "id": 8,
+      "title": "Использование оперативной памяти (RSS)",
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
           "expr": "process_resident_memory_bytes{job=\"seaweedfs\"}",
           "legendFormat": "SeaweedFS RSS",
           "refId": "A"
@@ -313,7 +477,7 @@
     "lab5"
   ],
   "time": {
-    "from": "now-15m",
+    "from": "now-5m",
     "to": "now"
   },
   "timezone": "browser",
