@@ -1,0 +1,315 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+      "id": 100,
+      "title": "Ключевые показатели работы стационара ГБУЗ «ОКБ»",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"fixedColor": "super-light-blue", "mode": "fixed"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "blue", "value": null}]}
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 5, "w": 6, "x": 0, "y": 1},
+      "id": 1,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+          "format": 1,
+          "rawSql": "SELECT count() AS value FROM sofia_hospital_dwh.admissions_fact WHERE $__timeFilter(admission_date)",
+          "refId": "A"
+        }
+      ],
+      "title": "Всего госпитализаций",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"fixedColor": "purple", "mode": "fixed"},
+          "custom": {},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "purple", "value": null}]},
+          "unit": "d"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 5, "w": 6, "x": 6, "y": 1},
+      "id": 2,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+          "format": 1,
+          "rawSql": "SELECT round(avg(bed_days), 1) AS value FROM sofia_hospital_dwh.admissions_fact WHERE $__timeFilter(admission_date)",
+          "refId": "A"
+        }
+      ],
+      "title": "Средний койко-день (ALOS)",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"fixedColor": "orange", "mode": "fixed"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "orange", "value": null}]}
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 5, "w": 6, "x": 12, "y": 1},
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+          "format": 1,
+          "rawSql": "SELECT count() AS value FROM sofia_hospital_dwh.admissions_fact WHERE outcome = 'in_treatment' AND $__timeFilter(admission_date)",
+          "refId": "A"
+        }
+      ],
+      "title": "Сейчас в стационаре",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"}
+        },
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "Экстренная"}, "properties": [{"id": "color", "value": {"fixedColor": "red", "mode": "fixed"}}]},
+          {"matcher": {"id": "byName", "options": "Плановая"}, "properties": [{"id": "color", "value": {"fixedColor": "blue", "mode": "fixed"}}]}
+        ]
+      },
+      "gridPos": {"h": 5, "w": 6, "x": 18, "y": 1},
+      "id": 4,
+      "options": {
+        "displayLabels": ["name", "percent"],
+        "legend": {"displayMode": "table", "placement": "right", "values": ["percent"]},
+        "pieType": "donut",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": true},
+        "tooltip": {"mode": "single", "sort": "none"}
+      },
+      "targets": [
+        {
+          "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+          "format": 1,
+          "rawSql": "SELECT if(admission_type = 'emergency', 'Экстренная', 'Плановая') AS name, count() AS value FROM sofia_hospital_dwh.admissions_fact WHERE $__timeFilter(admission_date) GROUP BY admission_type",
+          "refId": "A"
+        }
+      ],
+      "title": "Канал поступления",
+      "type": "piechart"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 6},
+      "id": 101,
+      "title": "Динамика госпитализаций во времени",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"fixedColor": "teal", "mode": "fixed"},
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 25,
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 7},
+      "id": 5,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [
+        {
+          "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+          "format": 2,
+          "rawSql": "SELECT $__timeInterval(admission_date) AS time, count() AS value FROM sofia_hospital_dwh.admissions_fact WHERE $__timeFilter(admission_date) GROUP BY time ORDER BY time",
+          "refId": "A"
+        }
+      ],
+      "title": "Поток пациентов в приемный покой стационара",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"axisCenteredZero": false}
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 15},
+      "id": 6,
+      "options": {
+        "barRadius": 0.1,
+        "colorByField": "name",
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": true},
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "targets": [
+        {
+          "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+          "format": 1,
+          "rawSql": "SELECT department AS name, count() AS value FROM sofia_hospital_dwh.admissions_fact WHERE $__timeFilter(admission_date) GROUP BY department ORDER BY value DESC",
+          "refId": "A"
+        }
+      ],
+      "title": "Госпитализации по отделениям",
+      "type": "barchart"
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"axisCenteredZero": false}
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 15},
+      "id": 7,
+      "options": {
+        "barRadius": 0.1,
+        "colorByField": "name",
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": true},
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "targets": [
+        {
+          "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+          "format": 1,
+          "rawSql": "SELECT concat(diagnosis_code, ' ', any(diagnosis_name)) AS name, count() AS value FROM sofia_hospital_dwh.admissions_fact WHERE $__timeFilter(admission_date) GROUP BY diagnosis_code ORDER BY value DESC LIMIT 10",
+          "refId": "A"
+        }
+      ],
+      "title": "Топ-10 диагнозов (МКБ-10)",
+      "type": "barchart"
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"}
+        },
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "Выписан (выздоровление)"}, "properties": [{"id": "color", "value": {"fixedColor": "green", "mode": "fixed"}}]},
+          {"matcher": {"id": "byName", "options": "Выписан (улучшение)"}, "properties": [{"id": "color", "value": {"fixedColor": "super-light-blue", "mode": "fixed"}}]},
+          {"matcher": {"id": "byName", "options": "На лечении"}, "properties": [{"id": "color", "value": {"fixedColor": "orange", "mode": "fixed"}}]},
+          {"matcher": {"id": "byName", "options": "Переведен"}, "properties": [{"id": "color", "value": {"fixedColor": "yellow", "mode": "fixed"}}]},
+          {"matcher": {"id": "byName", "options": "Летальный исход"}, "properties": [{"id": "color", "value": {"fixedColor": "dark-red", "mode": "fixed"}}]}
+        ]
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 23},
+      "id": 8,
+      "options": {
+        "displayLabels": ["name", "percent"],
+        "legend": {"displayMode": "table", "placement": "right", "values": ["percent"]},
+        "pieType": "donut",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": true},
+        "tooltip": {"mode": "single", "sort": "none"}
+      },
+      "targets": [
+        {
+          "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+          "format": 1,
+          "rawSql": "SELECT multiIf(outcome = 'recovered', 'Выписан (выздоровление)', outcome = 'improved', 'Выписан (улучшение)', outcome = 'in_treatment', 'На лечении', outcome = 'transferred', 'Переведен', outcome = 'deceased', 'Летальный исход', toString(outcome)) AS name, count() AS value FROM sofia_hospital_dwh.admissions_fact WHERE $__timeFilter(admission_date) GROUP BY outcome",
+          "refId": "A"
+        }
+      ],
+      "title": "Структура исходов лечения",
+      "type": "piechart"
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "unit": "currencyRUB"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 23},
+      "id": 9,
+      "options": {
+        "barRadius": 0.1,
+        "colorByField": "name",
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": true},
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "targets": [
+        {
+          "datasource": {"type": "grafana-clickhouse-datasource", "uid": "sofia-clickhouse"},
+          "format": 1,
+          "rawSql": "SELECT department AS name, round(sum(treatment_cost + medication_cost) / 1000000, 1) AS value FROM sofia_hospital_dwh.admissions_fact WHERE $__timeFilter(admission_date) GROUP BY department ORDER BY value DESC",
+          "refId": "A"
+        }
+      ],
+      "title": "Затраты на лечение по отделениям (млн ₽)",
+      "type": "barchart"
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": ["hospital", "clickhouse", "dwh", "lab4"],
+  "time": {"from": "now-1y", "to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "ГБУЗ «ОКБ» — Клинико-экономическая аналитика стационара",
+  "uid": "sofia-hospital-dwh",
+  "version": 2
+}
